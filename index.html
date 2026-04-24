@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnapShop Pro | חוויית הגאדג'טים הבאה</title>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #030712;
+            --card-bg: #111827;
+            --glass: rgba(17, 24, 39, 0.7);
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Assistant', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Header & Navigation */
+        header {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 5%;
+        }
+
+        nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span { color: #fff; }
+
+        .nav-actions { display: flex; align-items: center; gap: 20px; }
+
+        .cart-trigger {
+            position: relative;
+            cursor: pointer;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            transition: 0.3s;
+            border: 1px solid var(--border);
+        }
+
+        .cart-trigger:hover { background: rgba(255,255,255,0.1); }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--primary);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 80px 5% 40px;
+            text-align: center;
+            background: radial-gradient(circle at top, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+        }
+
+        .hero h1 { font-size: 3.5rem; margin-bottom: 1rem; font-weight: 800; }
+        .hero p { color: var(--text-muted); font-size: 1.2rem; max-width: 600px; margin: 0 auto; }
+
+        /* Filters */
+        .categories {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .cat-btn {
+            padding: 10px 24px;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+        }
+
+        .cat-btn.active, .cat-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Product Grid */
+        .grid {
+            max-width: 1400px;
+            margin: 0 auto 80px;
+            padding: 0 5%;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .img-wrapper {
+            width: 100%;
+            height: 320px;
+            position: relative;
+            background: #000;
+        }
+
+        .product-img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; transition: 0.5s; }
+        .product-card:hover .product-img { opacity: 1; transform: scale(1.05); }
+
+        .badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--primary);
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        .card-body { padding: 25px; }
+        .card-body h3 { font-size: 1.3rem; margin-bottom: 8px; font-weight: 700; }
+        .card-body .desc { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; height: 40px; overflow: hidden; }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price { font-size: 1.5rem; font-weight: 800; color: var(--success); }
+
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-btn:hover { background: var(--primary-hover); transform: rotate(90deg); }
+
+        /* Slide Panel (Cart) */
+        .cart-panel {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 400px;
+            height: 100%;
+            background: var(--card-bg);
+            z-index: 2000;
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 40px;
+            box-shadow: 20px 0 50px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-panel.active { left: 0; }
+
+        .cart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .close-cart { cursor: pointer; font-size: 1.5rem; color: var(--text-muted); }
+
+        .cart-items { flex-grow: 1; overflow-y: auto; }
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cart-item img { width: 70px; height: 70px; border-radius: 12px; object-fit: cover; }
+        .cart-item-info h4 { font-size: 1rem; margin-bottom: 5px; }
+
+        .checkout-footer { padding-top: 20px; }
+        .total-row { display: flex; justify-content: space-between; font-size: 1.5rem; font-weight: 800; margin-bottom: 20px; }
+
+        .btn-whatsapp {
+            width: 100%;
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+
+        /* Toast Message */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--primary);
+            color: white;
+            padding: 16px 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top:0; left:0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            z-index: 1500;
+        }
+
+        @media (max-width: 480px) {
+            .cart-panel { width: 100%; }
+            .hero h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+
+    <header>
+        <nav>
+            <a href="#" class="logo">Snap<span>Shop</span></a>
+            <div class="nav-actions">
+                <div class="cart-trigger" onclick="toggleCart()">
+                    🛒 <span id="cart-count-btn">סל קניות</span>
+                    <span class="cart-count" id="cart-counter">0</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>הגאדג'טים של המחר, היום.</h1>
+        <p>חנות הבוטיק למוצרי טכנולוגיה מתקדמים עם משלוח מהיר ושירות אישי.</p>
+        
+        <div class="categories" id="categories">
+            <button class="cat-btn active" onclick="filterProducts('all')">הכל</button>
+            <button class="cat-btn" onclick="filterProducts('audio')">סאונד</button>
+            <button class="cat-btn" onclick="filterProducts('power')">אנרגיה</button>
+            <button class="cat-btn" onclick="filterProducts('wearables')">לביש</button>
+        </div>
+    </section>
+
+    <main class="grid" id="product-grid"></main>
+
+    <div class="cart-panel" id="cart-panel">
+        <div class="cart-header">
+            <h2>סל הקניות שלך</h2>
+            <span class="close-cart" onclick="toggleCart()">✕</span>
+        </div>
+        <div class="cart-items" id="cart-items"></div>
+        <div class="checkout-footer">
+            <div class="total-row">
+                <span>סה"כ:</span>
+                <span style="color: var(--success);"><span id="cart-total">0</span> ₪</span>
+            </div>
+            <button class="btn-whatsapp" onclick="checkout()">
+                שליחת הזמנה לוואטסאפ
+            </button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">המוצר נוסף לסל בהצלחה! 🚀</div>
+
+    <script>
+        const products = [
+            {
+                id: 1,
+                name: "אוזניות Pulse-Z Pro",
+                category: "audio",
+                price: 129,
+                desc: "סינון רעשים אקטיבי וסאונד היקפי 360 מעלות.",
+                image: "https://ae01.alicdn.com/kf/S64d891165fcc4af288e0df2fe1741e49p.jpg",
+                badge: "הכי נמכר"
+            },
+            {
+                id: 2,
+                name: "תחנת עגינה GaN 240W",
+                category: "power",
+                price: 189,
+                desc: "טעינה מהירה ל-5 מכשירים במקביל בטכנולוגיית GaN.",
+                image: "https://ae01.alicdn.com/kf/S57a55f9ff79c4764b84dbb90ad35e332s.jpg",
+                badge: "חדש"
+            },
+            {
+                id: 3,
+                name: "שעון SmartTrack v4",
+                category: "wearables",
+                price: 249,
+                desc: "ניטור מדדי בריאות מלא וסוללה ל-14 ימי עבודה.",
+                image: "https://ae01.alicdn.com/kf/Sffde70b682714ac981afe394bc6b87acZ.jpg",
+                badge: "Premium"
+            },
+            {
+                id: 4,
+                name: "מטען Ultra-Slim 66W",
+                category: "power",
+                price: 89,
+                desc: "מטען קומפקטי במיוחד עם תצוגת מתח דיגיטלית.",
+                image: "https://ae01.alicdn.com/kf/Sf766b63219114f4c895416b33474f70dB.jpg",
+                badge: ""
+            }
+        ];
+
+        let cart = [];
+
+        function renderProducts(filter = 'all') {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+            
+            const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+
+            filtered.forEach(p => {
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <div class="img-wrapper">
+                            ${p.badge ? `<div class="badge">${p.badge}</div>` : ''}
+                            <img src="${p.image}" class="product-img" alt="${p.name}">
+                        </div>
+                        <div class="card-body">
+                            <h3>${p.name}</h3>
+                            <p class="desc">${p.desc}</p>
+                            <div class="card-footer">
+                                <span class="price">${p.price} ₪</span>
+                                <button class="add-btn" onclick="addToCart(${p.id})">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filterProducts(cat) {
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderProducts(cat);
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push({...product, cartId: Date.now()});
+            updateUI();
+            showToast();
+        }
+
+        function updateUI() {
+            // Update counter
+            document.getElementById('cart-counter').innerText = cart.length;
+            
+            // Update items
+            const container = document.getElementById('cart-items');
+            container.innerHTML = cart.length === 0 ? '<p style="color:var(--text-muted); text-align:center; margin-top:20px;">הסל ריק</p>' : '';
+            
+            cart.forEach(item => {
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <img src="${item.image}">
+                        <div class="cart-item-info">
+                            <h4>${item.name}</h4>
+                            <div style="display:flex; gap:10px; align-items:center;">
+                                <span style="color:var(--success); font-weight:bold;">${item.price} ₪</span>
+                                <span style="color:var(--danger); cursor:pointer; font-size:0.8rem;" onclick="removeItem(${item.cartId})">הסר</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Update Total
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById('cart-total').innerText = total;
+        }
+
+        function removeItem(cartId) {
+            cart = cart.filter(i => i.cartId !== cartId);
+            updateUI();
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-panel').classList.toggle('active');
+            const overlay = document.getElementById('overlay');
+            overlay.style.display = overlay.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function showToast() {
+            const t = document.getElementById('toast');
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 2500);
+        }
+
+        function checkout() {
+            if (cart.length === 0) return alert("הסל שלך ריק");
+            const phone = "972538080160";
+            const items = cart.map(i => `• ${i.name} (${i.price} ₪)`).join('\n');
+            const total = document.getElementById('cart-total').innerText;
+            const text = encodeURIComponent(`היי SnapShop, אשמח להזמין את הפריטים הבאים:\n\n${items}\n\nסה"כ לתשלום: ${total} ₪\n\nאשמח שתחזרו אליי לאישור הזמנה.`);
+            window.open(`https://wa.me/${phone}?text=${text}`);
+        }
+
+        // Initialize
+        renderProducts();
+    </script>
+</body>
+</html>
